@@ -1,6 +1,6 @@
 {
   "name": "echo-ai-agent",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A desktop assistant you can speak or type to.",
   "main": "main/main.js",
   "bin": {
@@ -51,12 +51,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MuhammadUsmanGM/Echo.git"
+    "url": "git+https://github.com/MuhammadUsmanGM/desktop-ai-assistant.git"
   },
   "bugs": {
-    "url": "https://github.com/MuhammadUsmanGM/Echo/issues"
+    "url": "https://github.com/MuhammadUsmanGM/desktop-ai-assistant/issues"
   },
-  "homepage": "https://github.com/MuhammadUsmanGM/Echo#readme",
+  "homepage": "https://github.com/MuhammadUsmanGM/desktop-ai-assistant#readme",
   "author": "Muhammad Usman",
   "license": "MIT",
   "engines": {
