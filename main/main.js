@@ -23,6 +23,8 @@ const canPositionOrb = ozonePlatform !== 'wayland' && (!waylandSession || ozoneP
 let mainWindow;
 let tray;
 let isQuitting = false;
+const desktop = require('./desktop');
+let desktopSettings;
 let brain;
 let whisper;
 let scheduler;
@@ -66,6 +68,7 @@ async function initializeBrain() {
         deepseek: () => require('../services/deepseek')
     }[provider]();
     brain = new Brain(apiKey, pluginTools, model);
+    desktopSettings = { provider, apiKey, model };
 }
 
 function applyLoginSettings() {
@@ -139,6 +142,7 @@ function createWindow() {
     mainWindow.loadFile(path.join(__dirname, '../ui/index.html'));
 
     const openComposer = () => {
+        desktop.stop();
         mainWindow.show();
         mainWindow.focus();
         mainWindow.webContents.send('open-composer');
@@ -148,6 +152,7 @@ function createWindow() {
     const contextMenu = Menu.buildFromTemplate([
         { label: 'Echo', enabled: false },
         { label: 'Type a message', click: openComposer },
+        { label: 'Stop desktop task', click: desktop.stop },
         { type: 'separator' },
         { 
             label: 'Hide (Ctrl+Shift+E)', 
@@ -174,6 +179,7 @@ function createWindow() {
     }
 
     globalShortcut.register(hotkey, () => {
+        desktop.stop();
         if (mainWindow && !mainWindow.isDestroyed()) {
             if (mainWindow.isVisible()) {
                 mainWindow.hide();
@@ -209,6 +215,7 @@ function createWindow() {
             const trayMenu = Menu.buildFromTemplate([
                 { label: 'Echo', enabled: false },
                 { label: 'Type a message', click: openComposer },
+                { label: 'Stop desktop task', click: desktop.stop },
                 { type: 'separator' },
                 { 
                     label: 'Show Interface', 
@@ -255,6 +262,8 @@ function createWindow() {
         mainWindow.webContents.send('apply-theme', themeColors);
     });
 
+    mainWindow.on('show', desktop.stop);
+    mainWindow.webContents.on('render-process-gone', desktop.stop);
     // Handle minimize/close to tray
     mainWindow.on('close', (event) => {
         if (!isQuitting && tray) {
@@ -411,7 +420,7 @@ app.whenReady().then(async () => {
     }
 });
 
-app.on('before-quit', () => { isQuitting = true; });
+app.on('before-quit', () => { isQuitting = true; desktop.stop(); });
 
 app.on('activate', () => {
     if (!config) return;
@@ -430,7 +439,8 @@ app.on('will-quit', () => {
 });
 
 // Handle voice/text commands from the UI
-ipcMain.handle('process-input', async (event, text) => {
+ipcMain.handle('process-input', async (event, text, desktopMode) => {
+    if (desktop.active()) return { success: false, text: 'Desktop task already running.' };
     if (!brain) {
         return { success: false, text: 'No AI provider is ready. Run echo-ai setup, then restart Echo.' };
     }
@@ -439,6 +449,12 @@ ipcMain.handle('process-input', async (event, text) => {
     }
 
     try {
+        if (desktopMode === true) {
+            if (event.sender !== mainWindow.webContents || text.length > 2000) {
+                throw new Error('Use the Echo window and a desktop task under 2,000 characters.');
+            }
+            return await desktop.start(mainWindow, tray, desktopSettings, text.trim());
+        }
         const response = await brain.processCommand(validator.sanitizeInput(text), (chunk) => {
             if (!event.sender.isDestroyed()) event.sender.send('stream-text', chunk);
         });

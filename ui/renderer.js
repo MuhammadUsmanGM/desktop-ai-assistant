@@ -11,6 +11,15 @@ const sendButton = document.getElementById('send');
 const output = document.getElementById('output');
 const openComposer = document.getElementById('open-composer');
 const collapseComposer = document.getElementById('collapse-composer');
+const desktopButton = document.getElementById('desktop-mode');
+function selectDesktop(selected) {
+    desktopButton.setAttribute('aria-pressed', String(selected));
+    promptInput.placeholder = selected ? 'Describe a desktop task…' : 'Ask Echo…';
+}
+desktopButton.addEventListener('click', () => {
+    selectDesktop(desktopButton.getAttribute('aria-pressed') !== 'true');
+    promptInput.focus();
+});
 let busy = false;
 let composerOpen = false;
 let recording;
@@ -67,6 +76,7 @@ function setStatus(label, message = '') {
 
 function setBusy(value) {
     busy = value;
+    desktopButton.disabled = busy || Boolean(recording);
     sendButton.disabled = busy || Boolean(recording);
     orb.setAttribute('aria-disabled', String(busy));
 }
@@ -82,7 +92,11 @@ async function processInput(text, speak = false) {
 
     try {
         if (!api) throw new Error('Open Echo from the desktop app to send a message.');
-        const result = await api.processInput(text);
+        const prefix = /^(?:desktop(?: mode)?|control my desktop)[:, ]+\s*/i;
+        const desktopMode = desktopButton.getAttribute('aria-pressed') === 'true' || prefix.test(text);
+        selectDesktop(false);
+        const result = await api.processInput(desktopMode ? text.replace(prefix, '') : text, desktopMode);
+        if (desktopMode) setComposerOpen(true);
         output.textContent = result.text ?? 'Echo returned an empty response.';
         setStatus(result.success ? 'Ready' : 'Error');
         if (speak && result.success && result.text) speakResponse(result.text);

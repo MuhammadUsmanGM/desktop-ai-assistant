@@ -6,7 +6,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     endOrbDrag: () => ipcRenderer.send('orb-drag', 'end'),
     setComposerOpen: (open) => ipcRenderer.invoke('set-composer-open', open),
     onOpenComposer: (callback) => ipcRenderer.on('open-composer', () => callback()),
-    processInput: (text) => ipcRenderer.invoke('process-input', text),
+    processInput: (text, desktopMode) => ipcRenderer.invoke('process-input', text, desktopMode),
     transcribeAudio: (audioBuffer) => ipcRenderer.invoke('transcribe-audio', audioBuffer),
     onStreamText: (callback) => ipcRenderer.on('stream-text', (event, text) => callback(text)),
     getConfig: () => ipcRenderer.invoke('get-config'),

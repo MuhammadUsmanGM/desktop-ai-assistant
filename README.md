@@ -33,6 +33,30 @@ node cli.js start
 
 Echo can open apps, search the web, work with files, and run terminal commands. Model-requested terminal commands ask for confirmation before they run.
 
+## Desktop mode
+
+In this checkout, run `node cli.js start`. Choose **Desktop** in the message box for one request, or start a spoken or typed request with **Desktop,**. Try “Desktop, describe what is on my screen” with a blank editor open. Then try “Desktop, type Hello Echo in this editor and verify the text.”
+
+Echo asks before sharing. It hides its window, sends a screenshot to the configured vision model, performs one action at a time and checks the screen again. It can move, scroll, click, double-click, right-click, drag, type and use shortcuts in apps and browsers. It can wait for a page or try another route. Completion is the model’s assessment and can be wrong.
+
+- **Privacy.** Hide private windows and notifications first. Up to 17 images of the whole selected monitor, the task and earlier inputs go to the provider per task. API charges may apply. Desktop mode keeps images in memory and skips Echo’s chat history. Ordinary chat does not start the screen loop.
+- **Approval.** Movement and scrolling are automatic. Check the target, active window and exact input before allowing each click, drag, text entry or shortcut. Stop if an app changes unexpectedly. The local image comparison can miss changes. Never approve passwords, payments, or unexpected commands.
+- **Stop.** Use Ctrl+Shift+X (Cmd+Shift+X on macOS) when available, select **Stop desktop task** from the tray, or choose **Stop** in an approval dialog. On Wayland, use the system sharing control if global shortcuts are unavailable. Stopping cannot undo completed actions. A task ends after 16 actions, five minutes or repeated identical steps.
+
+### Desktop mode requirements
+
+Use a Gemini, OpenAI or Anthropic model with image input. The OpenAI adapter uses Chat Completions with JSON mode. DeepSeek is available for normal chat. Use one display and leave focus on the intended app.
+
+| Desktop | Setup |
+| --- | --- |
+| Linux Wayland | Use a desktop portal with RemoteDesktop and ScreenCast support, PipeWire, system Python 3 with PyGObject, GStreamer and GstVideo bindings, the PipeWire plugin and JPEG encoder. Share one monitor and grant keyboard and pointer access when prompted. |
+| Linux X11 | Install PyAutoGUI and Pillow in a Python environment with screenshot support, such as scrot. Use the primary monitor. |
+| Windows or macOS | Install Python 3, PyAutoGUI and Pillow. Use the primary monitor. On macOS grant Screen Recording and Accessibility permissions when prompted. |
+
+Set `ECHO_PYTHON` to the Python executable if needed. Echo defaults to `/usr/bin/python3` on Linux, `python` on Windows and `python3` on macOS. With a virtual environment, install the non-Wayland dependencies using `python -m pip install pyautogui pillow`. That backend accepts ASCII text only. Keyboard layout and OS restrictions may affect input.
+
+For offline tests run `npm test -- --runInBand` and, on Linux with the above GStreamer bindings and videotestsrc, `/usr/bin/python3 -B tests/test_desktop_device.py`.
+
 ## Voice input
 
 | Engine | Requirements |

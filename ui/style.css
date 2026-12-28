@@ -286,3 +286,28 @@ button:focus-visible,
     outline: 2px solid var(--green);
     outline-offset: -3px;
 }
+
+#desktop-mode {
+    -webkit-app-region: no-drag;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font: 550 0.75rem system-ui;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+#desktop-mode[aria-pressed="true"] {
+    color: #10241b;
+    background: #a4edc6;
+}
+
+@media (max-width: 295px) {
+    .header h1:has(+ .header-actions .status:not(:empty)) {
+        display: none;
+    }
+    .header-actions {
+        gap: 5px;
+    }
+}
